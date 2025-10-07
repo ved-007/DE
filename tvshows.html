@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TV Shows - EARSTOPEERS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-headphones"></i> EARSTOPEERS
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html"><i class="fas fa-home"></i> Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="movies.html"><i class="fas fa-film"></i> Movies</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="tvshows.html"><i class="fas fa-tv"></i> TV Shows</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="anime.html"><i class="fas fa-dragon"></i> Anime</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="games.html"><i class="fas fa-gamepad"></i> Games</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="tech.html"><i class="fas fa-microchip"></i> Tech News</a>
+                    </li>
+                </ul>
+                <div class="d-flex">
+                    <a href="login.html" class="btn btn-outline-light me-2" id="loginBtn">Login</a>
+                    <a href="dashboard.html" class="btn btn-warning d-none" id="dashboardBtn">Dashboard</a>
+                    <button class="btn btn-outline-danger ms-2 d-none" id="logoutBtn">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="py-5 bg-primary text-white">
+        <div class="container">
+            <h1 class="display-4"><i class="fas fa-tv"></i> TV Shows</h1>
+            <p class="lead">Binge-watch the best TV series and shows</p>
+        </div>
+    </section>
+
+    <!-- TV Shows Grid -->
+    <section class="py-5">
+        <div class="container">
+            <div class="row g-4" id="tvShowsContainer">
+                <div class="col-12 text-center">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer bg-dark text-white py-4">
+        <div class="container text-center">
+            <p class="mb-0">&copy; 2025 EARSTOPEERS. Design Engineering Project. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async function() {
+            await loadTVShows();
+        });
+
+        async function loadTVShows() {
+            const container = document.getElementById('tvShowsContainer');
+            
+            try {
+                const shows = await api.getTopRated('tv');
+                renderTVShows(shows);
+            } catch (error) {
+                console.error('Error loading TV shows:', error);
+                container.innerHTML = '<div class="col-12"><p class="text-center text-muted">Error loading TV shows</p></div>';
+            }
+        }
+
+        function renderTVShows(shows) {
+            const container = document.getElementById('tvShowsContainer');
+            container.innerHTML = '';
+
+            shows.forEach(show => {
+                const col = document.createElement('div');
+                col.className = 'col-md-6 col-lg-3';
+                
+                const title = show.name || show.title || 'Untitled';
+                const rating = show.vote_average ? show.vote_average.toFixed(1) : 'N/A';
+                const year = show.first_air_date ? show.first_air_date.split('-')[0] : 'N/A';
+                const image = api.getImageUrl(show.poster_path);
+                
+                col.innerHTML = `
+                    <div class="content-card" onclick="viewDetails(${show.id}, 'tv')">
+                        <img src="${image}" alt="${title}">
+                        <div class="rating-badge">
+                            <i class="fas fa-star"></i> ${rating}
+                        </div>
+                        <div class="card-overlay">
+                            <h5>${title}</h5>
+                            <p class="mb-2">${year}</p>
+                            <p class="small">${show.overview ? show.overview.substring(0, 100) + '...' : 'No description available'}</p>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(col);
+            });
+        }
+    </script>
+</body>
+</html>

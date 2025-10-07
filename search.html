@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Results - EARSTOPEERS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-headphones"></i> EARSTOPEERS
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html"><i class="fas fa-home"></i> Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="movies.html"><i class="fas fa-film"></i> Movies</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="tvshows.html"><i class="fas fa-tv"></i> TV Shows</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="anime.html"><i class="fas fa-dragon"></i> Anime</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="games.html"><i class="fas fa-gamepad"></i> Games</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="tech.html"><i class="fas fa-microchip"></i> Tech News</a>
+                    </li>
+                </ul>
+                <form class="d-flex me-3" id="searchForm">
+                    <input class="form-control me-2" type="search" placeholder="Search..." id="searchInput">
+                    <button class="btn btn-outline-warning" type="submit"><i class="fas fa-search"></i></button>
+                </form>
+                <div class="d-flex">
+                    <a href="login.html" class="btn btn-outline-light me-2" id="loginBtn">Login</a>
+                    <a href="dashboard.html" class="btn btn-warning d-none" id="dashboardBtn">Dashboard</a>
+                    <button class="btn btn-outline-danger ms-2 d-none" id="logoutBtn">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Search Results -->
+    <section class="py-5">
+        <div class="container">
+            <h2 class="mb-4">Search Results for "<span id="searchQuery"></span>"</h2>
+            <div id="searchResults"></div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer bg-dark text-white py-4">
+        <div class="container text-center">
+            <p class="mb-0">&copy; 2025 EARSTOPEERS. Design Engineering Project. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async function() {
+            const query = localStorage.getItem('searchQuery');
+            if (query) {
+                document.getElementById('searchQuery').textContent = query;
+                await performSearch(query);
+            }
+
+            // Search form
+            document.getElementById('searchForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const newQuery = document.getElementById('searchInput').value.trim();
+                if (newQuery) {
+                    document.getElementById('searchQuery').textContent = newQuery;
+                    localStorage.setItem('searchQuery', newQuery);
+                    await performSearch(newQuery);
+                }
+            });
+        });
+
+        async function performSearch(query) {
+            const container = document.getElementById('searchResults');
+            container.innerHTML = '<div class="text-center"><div class="spinner-border text-warning"></div></div>';
+
+            try {
+                const results = await api.search(query);
+                
+                if (results.length === 0) {
+                    container.innerHTML = '<p class="text-muted">No results found</p>';
+                    return;
+                }
+
+                container.innerHTML = results.map(item => {
+                    const title = item.title || item.name || 'Untitled';
+                    const image = api.getImageUrl(item.poster_path);
+                    const mediaType = item.media_type || 'movie';
+                    const rating = item.vote_average ? item.vote_average.toFixed(1) : 'N/A';
+                    const year = item.release_date ? item.release_date.split('-')[0] : 
+                                 item.first_air_date ? item.first_air_date.split('-')[0] : 'N/A';
+
+                    return `
+                        <div class="search-result-item" onclick="viewDetails(${item.id}, '${mediaType}')">
+                            <img src="${image}" alt="${title}" class="search-result-img">
+                            <div class="flex-grow-1">
+                                <h5>${title}</h5>
+                                <p class="mb-1">
+                                    <span class="badge bg-warning text-dark">${mediaType.toUpperCase()}</span>
+                                    <span class="text-warning ms-2"><i class="fas fa-star"></i> ${rating}</span>
+                                    <span class="text-muted ms-2">${year}</span>
+                                </p>
+                                <p class="text-muted">${item.overview ? item.overview.substring(0, 200) + '...' : 'No description'}</p>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('Search error:', error);
+                container.innerHTML = '<p class="text-danger">Error performing search</p>';
+            }
+        }
+
+        function viewDetails(id, type) {
+            localStorage.setItem('detailsId', id);
+            localStorage.setItem('detailsType', type);
+            window.location.href = 'details.html';
+        }
+    </script>
+</body>
+</html>

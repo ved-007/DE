@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech News - EARSTOPEERS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-headphones"></i> EARSTOPEERS
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html"><i class="fas fa-home"></i> Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="movies.html"><i class="fas fa-film"></i> Movies</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="tvshows.html"><i class="fas fa-tv"></i> TV Shows</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="anime.html"><i class="fas fa-dragon"></i> Anime</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="games.html"><i class="fas fa-gamepad"></i> Games</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="tech.html"><i class="fas fa-microchip"></i> Tech News</a>
+                    </li>
+                </ul>
+                <div class="d-flex">
+                    <a href="login.html" class="btn btn-outline-light me-2" id="loginBtn">Login</a>
+                    <a href="dashboard.html" class="btn btn-warning d-none" id="dashboardBtn">Dashboard</a>
+                    <button class="btn btn-outline-danger ms-2 d-none" id="logoutBtn">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="py-5" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+        <div class="container text-white">
+            <h1 class="display-4"><i class="fas fa-microchip"></i> Tech News</h1>
+            <p class="lead">Stay updated with the latest technology news and updates</p>
+        </div>
+    </section>
+
+    <!-- Filter Section -->
+    <section class="py-4 bg-light">
+        <div class="container">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <select class="form-select">
+                        <option value="">All Categories</option>
+                        <option value="ai">AI & Machine Learning</option>
+                        <option value="hardware">Hardware</option>
+                        <option value="software">Software</option>
+                        <option value="gaming">Gaming Tech</option>
+                        <option value="mobile">Mobile</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <input type="date" class="form-control" placeholder="Filter by date">
+                </div>
+                <div class="col-md-4">
+                    <button class="btn btn-warning w-100">
+                        <i class="fas fa-filter"></i> Apply Filters
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tech News Grid -->
+    <section class="py-5">
+        <div class="container">
+            <div class="row g-4" id="techNewsContainer"></div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer bg-dark text-white py-4">
+        <div class="container text-center">
+            <p class="mb-0">&copy; 2025 EARSTOPEERS. Design Engineering Project. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTechNews();
+        });
+
+        function loadTechNews() {
+            const container = document.getElementById('techNewsContainer');
+            const news = api.getTechNews();
+
+            container.innerHTML = news.map(article => `
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100">
+                        <img src="${article.image}" class="card-img-top" alt="${article.title}" style="height: 200px; object-fit: cover;">
+                        <div class="card-body">
+                            <span class="badge bg-warning text-dark mb-2">${article.category}</span>
+                            <h5 class="card-title">${article.title}</h5>
+                            <p class="card-text">${article.description}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar"></i> ${new Date(article.date).toLocaleDateString()}
+                                </small>
+                                <small class="text-muted">${article.source}</small>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <button class="btn btn-sm btn-warning w-100" onclick="viewArticle(${article.id})">
+                                Read More <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function viewArticle(id) {
+            alert(`Viewing article ${id}. In production, this would show full article.`);
+        }
+    </script>
+</body>
+</html>

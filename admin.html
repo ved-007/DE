@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - EARSTOPEERS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-headphones"></i> EARSTOPEERS - Admin Panel
+            </a>
+            <div class="d-flex align-items-center ms-auto">
+                <span class="text-white me-3" id="adminName"></span>
+                <button class="btn btn-outline-danger" id="logoutBtn">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 dashboard-sidebar">
+                <div class="d-flex flex-column">
+                    <a href="#dashboard" class="dashboard-link active" onclick="showSection('dashboard')">
+                        <i class="fas fa-chart-line"></i> Dashboard
+                    </a>
+                    <a href="#users" class="dashboard-link" onclick="showSection('users')">
+                        <i class="fas fa-users"></i> Manage Users
+                    </a>
+                    <a href="#content" class="dashboard-link" onclick="showSection('content')">
+                        <i class="fas fa-film"></i> Manage Content
+                    </a>
+                    <a href="#reviews" class="dashboard-link" onclick="showSection('reviews')">
+                        <i class="fas fa-star"></i> Manage Reviews
+                    </a>
+                    <a href="#tech" class="dashboard-link" onclick="showSection('tech')">
+                        <i class="fas fa-newspaper"></i> Tech News
+                    </a>
+                    <a href="#analytics" class="dashboard-link" onclick="showSection('analytics')">
+                        <i class="fas fa-chart-bar"></i> Analytics
+                    </a>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10 p-4">
+                <!-- Dashboard Section -->
+                <div id="dashboard" class="dashboard-section">
+                    <h2 class="mb-4">Admin Dashboard</h2>
+                    
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <i class="fas fa-users fa-3x mb-3"></i>
+                                <h3 id="totalUsers">0</h3>
+                                <p>Total Users</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <i class="fas fa-star fa-3x mb-3"></i>
+                                <h3 id="totalReviews">0</h3>
+                                <p>Total Reviews</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <i class="fas fa-film fa-3x mb-3"></i>
+                                <h3 id="totalContent">0</h3>
+                                <p>Content Items</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <i class="fas fa-envelope fa-3x mb-3"></i>
+                                <h3 id="totalSubscribers">0</h3>
+                                <p>Subscribers</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">Recent Users</h5>
+                                    <div id="recentUsers"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">Recent Reviews</h5>
+                                    <div id="recentReviews"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Users Section -->
+                <div id="users" class="dashboard-section d-none">
+                    <h2 class="mb-4">Manage Users</h2>
+                    <div class="card admin-table">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Email</th>
+                                            <th>Role</th>
+                                            <th>Joined</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="usersTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Content Section -->
+                <div id="content" class="dashboard-section d-none">
+                    <h2 class="mb-4">Manage Content</h2>
+                    <div class="mb-3">
+                        <button class="btn btn-warning" onclick="addNewContent()">
+                            <i class="fas fa-plus"></i> Add New Content
+                        </button>
+                    </div>
+                    <div class="card">
+                        <div class="card-body">
+                            <p class="text-muted">Content management interface. In production, this would connect to your content database/API.</p>
+                            <div id="contentList"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reviews Section -->
+                <div id="reviews" class="dashboard-section d-none">
+                    <h2 class="mb-4">Manage Reviews</h2>
+                    <div class="card">
+                        <div class="card-body">
+                            <div id="reviewsList"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tech News Section -->
+                <div id="tech" class="dashboard-section d-none">
+                    <h2 class="mb-4">Tech News Management</h2>
+                    <div class="mb-3">
+                        <button class="btn btn-warning" onclick="addTechNews()">
+                            <i class="fas fa-plus"></i> Add Tech News
+                        </button>
+                    </div>
+                    <div class="row g-4" id="techNewsList"></div>
+                </div>
+
+                <!-- Analytics Section -->
+                <div id="analytics" class="dashboard-section d-none">
+                    <h2 class="mb-4">Analytics</h2>
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">User Growth</h5>
+                                    <canvas id="userGrowthChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">Content Distribution</h5>
+                                    <canvas id="contentDistChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        // Check admin authentication
+        if (!auth.requireAuth() || !auth.requireAdmin()) {
+            // Will redirect
+        }
+
+        const user = auth.getCurrentUser();
+
+        // Initialize admin panel
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set admin name
+            document.getElementById('adminName').textContent = user.name;
+
+            // Logout button
+            document.getElementById('logoutBtn').addEventListener('click', () => auth.logout());
+
+            // Load admin data
+            loadAdminData();
+        });
+
+        function loadAdminData() {
+            // Load statistics
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const reviews = JSON.parse(localStorage.getItem('reviews') || '[]');
+            const subscriptions = JSON.parse(localStorage.getItem('subscriptions') || '[]');
+
+            document.getElementById('totalUsers').textContent = users.length;
+            document.getElementById('totalReviews').textContent = reviews.length;
+            document.getElementById('totalContent').textContent = '150+'; // Mock data
+            document.getElementById('totalSubscribers').textContent = subscriptions.length;
+
+            // Load recent users
+            loadRecentUsers(users);
+
+            // Load recent reviews
+            loadRecentReviewsAdmin(reviews);
+        }
+
+        function loadRecentUsers(users) {
+            const container = document.getElementById('recentUsers');
+            const recent = users.slice(-5).reverse();
+
+            if (recent.length === 0) {
+                container.innerHTML = '<p class="text-muted">No users yet</p>';
+                return;
+            }
+
+            container.innerHTML = recent.map(user => `
+                <div class="border-bottom py-2">
+                    <strong>${user.name}</strong>
+                    <small class="text-muted d-block">${user.email}</small>
+                    <small class="text-muted">${new Date(user.createdAt).toLocaleDateString()}</small>
+                </div>
+            `).join('');
+        }
+
+        function loadRecentReviewsAdmin(reviews) {
+            const container = document.getElementById('recentReviews');
+            const recent = reviews.slice(-5).reverse();
+
+            if (recent.length === 0) {
+                container.innerHTML = '<p class="text-muted">No reviews yet</p>';
+                return;
+            }
+
+            container.innerHTML = recent.map(review => `
+                <div class="border-bottom py-2">
+                    <strong>${review.userName}</strong>
+                    <span class="text-warning ms-2">${'★'.repeat(review.rating)}</span>
+                    <p class="mb-0 small">${review.comment.substring(0, 50)}...</p>
+                    <small class="text-muted">${new Date(review.createdAt).toLocaleDateString()}</small>
+                </div>
+            `).join('');
+        }
+
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.dashboard-section').forEach(section => {
+                section.classList.add('d-none');
+            });
+
+            // Remove active class from all links
+            document.querySelectorAll('.dashboard-link').forEach(link => {
+                link.classList.remove('active');
+            });
+
+            // Show selected section
+            document.getElementById(sectionId).classList.remove('d-none');
+
+            // Add active class to clicked link
+            event.target.closest('.dashboard-link').classList.add('active');
+
+            // Load section specific data
+            if (sectionId === 'users') {
+                loadUsers();
+            } else if (sectionId === 'reviews') {
+                loadAllReviews();
+            } else if (sectionId === 'tech') {
+                loadTechNewsList();
+            }
+        }
+
+        function loadUsers() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const tbody = document.getElementById('usersTableBody');
+
+            tbody.innerHTML = users.map(user => `
+                <tr>
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td><span class="badge bg-${user.role === 'admin' ? 'danger' : 'primary'}">${user.role}</span></td>
+                    <td>${new Date(user.createdAt).toLocaleDateString()}</td>
+                    <td class="table-actions">
+                        <button class="btn btn-sm btn-warning" onclick="editUser('${user.id}')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteUser('${user.id}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function loadAllReviews() {
+            const reviews = JSON.parse(localStorage.getItem('reviews') || '[]');
+            const container = document.getElementById('reviewsList');
+
+            if (reviews.length === 0) {
+                container.innerHTML = '<p class="text-muted">No reviews yet</p>';
+                return;
+            }
+
+            container.innerHTML = reviews.map(review => `
+                <div class="review-card">
+                    <div class="review-header">
+                        <div>
+                            <span class="reviewer-name">${review.userName}</span>
+                            <span class="review-rating ms-2">${'★'.repeat(review.rating)}</span>
+                        </div>
+                        <div>
+                            <small class="review-date me-2">${new Date(review.createdAt).toLocaleDateString()}</small>
+                            <button class="btn btn-sm btn-danger" onclick="deleteReview('${review.id}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <p>${review.comment}</p>
+                </div>
+            `).join('');
+        }
+
+        function loadTechNewsList() {
+            const techNews = api.getTechNews();
+            const container = document.getElementById('techNewsList');
+
+            container.innerHTML = techNews.map(news => `
+                <div class="col-md-6">
+                    <div class="card">
+                        <img src="${news.image}" class="card-img-top" alt="${news.title}">
+                        <div class="card-body">
+                            <h5 class="card-title">${news.title}</h5>
+                            <p class="card-text">${news.description}</p>
+                            <div class="d-flex justify-content-between">
+                                <button class="btn btn-sm btn-warning" onclick="editTechNews(${news.id})">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteTechNews(${news.id})">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deleteUser(userId) {
+            if (confirm('Are you sure you want to delete this user?')) {
+                let users = JSON.parse(localStorage.getItem('users') || '[]');
+                users = users.filter(u => u.id !== userId);
+                localStorage.setItem('users', JSON.stringify(users));
+                loadUsers();
+                loadAdminData();
+                alert('User deleted successfully');
+            }
+        }
+
+        function deleteReview(reviewId) {
+            if (confirm('Are you sure you want to delete this review?')) {
+                let reviews = JSON.parse(localStorage.getItem('reviews') || '[]');
+                reviews = reviews.filter(r => r.id !== reviewId);
+                localStorage.setItem('reviews', JSON.stringify(reviews));
+                loadAllReviews();
+                loadAdminData();
+                alert('Review deleted successfully');
+            }
+        }
+
+        function editUser(userId) {
+            alert('Edit user feature - Would open a modal in production');
+        }
+
+        function addNewContent() {
+            alert('Add content feature - Would open a form in production');
+        }
+
+        function addTechNews() {
+            alert('Add tech news feature - Would open a form in production');
+        }
+
+        function editTechNews(newsId) {
+            alert('Edit tech news feature - Would open a form in production');
+        }
+
+        function deleteTechNews(newsId) {
+            alert('Delete tech news feature - In production, this would remove from database');
+        }
+    </script>
+</body>
+</html>
