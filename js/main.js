@@ -40,14 +40,14 @@ function setupEventListeners() {
     }
 
     // Category cards click
-    const categoryCards = document.querySelectorAll('.category-card');
-    categoryCards.forEach(card => {
-        card.addEventListener('click', function(e) {
-            if (!e.target.closest('a')) {
-                const href = this.querySelector('a').getAttribute('href');
-                window.location.href = href;
+    document.body.addEventListener('click', function(e) {
+        const card = e.target.closest('.category-card');
+        if (card && !e.target.closest('a')) {
+            const anchor = card.querySelector('a');
+            if (anchor) {
+                window.location.href = anchor.getAttribute('href');
             }
-        });
+        }
     });
 }
 
@@ -63,28 +63,36 @@ async function loadPageContent() {
 // Load home page content
 async function loadHomePage() {
     try {
-        // Load trending content
         const trendingContainer = document.getElementById('trendingContainer');
+        const topRatedContainer = document.getElementById('topRatedContainer');
+        const techNewsContainer = document.getElementById('techNewsContainer');
+
+        const promises = [];
+
         if (trendingContainer) {
             showLoading(trendingContainer);
-            const trending = await api.getTrending('all', 'week');
-            renderContent(trending.slice(0, 6), trendingContainer, 'mixed');
+            promises.push(
+                api.getTrending('all', 'week').then(trending => {
+                    renderContent(trending.slice(0, 6), trendingContainer, 'mixed');
+                })
+            );
         }
 
-        // Load top rated
-        const topRatedContainer = document.getElementById('topRatedContainer');
         if (topRatedContainer) {
             showLoading(topRatedContainer);
-            const topRated = await api.getTopRated('movie');
-            renderContent(topRated.slice(0, 6), topRatedContainer, 'movie');
+            promises.push(
+                api.getTopRated('movie').then(topRated => {
+                    renderContent(topRated.slice(0, 6), topRatedContainer, 'movie');
+                })
+            );
         }
 
-        // Load tech news
-        const techNewsContainer = document.getElementById('techNewsContainer');
         if (techNewsContainer) {
             const techNews = api.getTechNews();
             renderTechNews(techNews.slice(0, 4), techNewsContainer);
         }
+
+        await Promise.all(promises);
     } catch (error) {
         console.error('Error loading home page:', error);
     }
@@ -95,6 +103,7 @@ function renderContent(items, container, type) {
     if (!container) return;
     
     container.innerHTML = '';
+    const fragment = document.createDocumentFragment();
     
     items.forEach(item => {
         const col = document.createElement('div');
@@ -109,7 +118,7 @@ function renderContent(items, container, type) {
         
         col.innerHTML = `
             <div class="content-card" onclick="viewDetails(${item.id}, '${mediaType}')">
-                <img src="${image}" alt="${title}">
+                <img src="${image}" alt="${title}" loading="lazy">
                 <div class="rating-badge">
                     <i class="fas fa-star"></i> ${rating}
                 </div>
@@ -121,8 +130,10 @@ function renderContent(items, container, type) {
             </div>
         `;
         
-        container.appendChild(col);
+        fragment.appendChild(col);
     });
+
+    container.appendChild(fragment);
 }
 
 // Render tech news
@@ -130,6 +141,7 @@ function renderTechNews(news, container) {
     if (!container) return;
     
     container.innerHTML = '';
+    const fragment = document.createDocumentFragment();
     
     news.forEach(article => {
         const col = document.createElement('div');
@@ -137,7 +149,7 @@ function renderTechNews(news, container) {
         
         col.innerHTML = `
             <div class="tech-card" onclick="viewTechArticle(${article.id})">
-                <img src="${article.image}" alt="${article.title}">
+                <img src="${article.image}" alt="${article.title}" loading="lazy">
                 <div class="tech-card-body">
                     <span class="badge bg-warning text-dark mb-2">${article.category}</span>
                     <h5 class="text-white">${article.title}</h5>
@@ -147,8 +159,10 @@ function renderTechNews(news, container) {
             </div>
         `;
         
-        container.appendChild(col);
+        fragment.appendChild(col);
     });
+
+    container.appendChild(fragment);
 }
 
 // Show loading spinner
